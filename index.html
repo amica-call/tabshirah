@@ -41,6 +41,7 @@
             padding: 8px 15px;
             border-radius: 5px;
             transition: 0.3s;
+            display: inline-block;
         }
         .navbar a:hover, .navbar a.active {
             background-color: #8B7355;
@@ -61,11 +62,11 @@
             border-bottom: 2px solid #8B7355; 
         }
         .web-logo {
-            max-width: 130px; /* Ukuran logo di halaman utama */
+            max-width: 130px;
             margin-bottom: 15px;
         }
         h1 { 
-            font-family: 'Noto Naskh Arabic', serif; /* Font baru: Tebal, Tegas, Formal */
+            font-family: 'Noto Naskh Arabic', serif;
             color: #4A3B32; 
             font-size: 46px;
             font-weight: 700;
@@ -117,6 +118,10 @@
         button.btn-submit:hover {
             background-color: #8B7355;
         }
+        button.btn-submit:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
 
         /* TABEL */
         .table-responsive { overflow-x: auto; }
@@ -141,18 +146,17 @@
 
     <!-- MENU NAVIGASI (DASHBOARD) -->
     <div class="navbar">
-        <a onclick="showPage('kamus')" id="nav-kamus" class="active">المعجم </a>
-        <a onclick="showPage('tentang')" id="nav-tentang">حول المعجم </a>
-        <a onclick="showPage('saran')" id="nav-saran">اقتراحات </a>
+        <a onclick="showPage('kamus')" id="nav-kamus" class="active">المعجم</a>
+        <a onclick="showPage('takwin')" id="nav-takwin">تكوين جملة</a>
+        <a onclick="showPage('tentang')" id="nav-tentang">حول المعجم</a>
+        <a onclick="showPage('saran')" id="nav-saran">اقتراحات</a>
     </div>
 
     <div class="container">
         
         <!-- HEADER UTAMA (MUNCUL DI SEMUA HALAMAN) -->
         <div class="header-section">
-            <!-- LOGO HALAMAN UTAMA -->
             <img src="logo.png" alt="Logo Mu'jam" class="web-logo" onerror="this.style.display='none'">
-            
             <h1>معجم التبصرة في اللغة</h1>
             <h2>لدارسي الكتاب العربية بين يديك</h2>
         </div>
@@ -168,7 +172,43 @@
             </div>
         </div>
 
-        <!-- HALAMAN 2: TENTANG -->
+        <!-- HALAMAN 2: TAKWIN JUMLAH -->
+        <div id="page-takwin" class="page-content">
+            <div class="about-box">
+                <h3 style="color: #4A3B32; border-bottom: 2px solid #8B7355; padding-bottom: 10px; margin-top:0;">
+                    تدريب تكوين الجملة
+                </h3>
+                <p>اختر كلمة من المعجم أو اكتب كلمة تريد التدرب عليها، ثم كوِّن جملة مفيدة ليقوم النظام بتصحيحها.</p>
+
+                <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px; flex-wrap: wrap;">
+                    <button type="button" onclick="ambilKataAcak()" style="background-color: #8B7355; color: white; border: none; padding: 12px 18px; border-radius: 8px; cursor: pointer; font-family: 'Tajawal', sans-serif; font-weight: bold; font-size: 16px;">
+                        اختر كلمة عشوائية
+                    </button>
+                    <span id="petunjukArti" style="color: #665440; font-size: 16px;"></span>
+                </div>
+
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">الكلمة المطلوبة:</label>
+                <input type="text" id="targetWordInput" placeholder="اكتب الكلمة أو اضغط على زر الكلمة العشوائية...">
+
+                <label style="display:block; margin-bottom:5px; font-weight:bold;">جملتك:</label>
+                <textarea id="userSentenceInput" rows="3" placeholder="اكتب جملة مفيدة تحتوي على الكلمة المطلوبة..."></textarea>
+
+                <button type="button" onclick="cekKalimat()" id="btnCekKalimat" class="btn-submit">
+                    فحص الجملة
+                </button>
+
+                <!-- KOTAK HASIL PENILAIAN -->
+                <div id="hasilKoreksi" style="display:none; margin-top: 25px; padding: 20px; border-radius: 8px; border: 2px solid #8B7355; background-color: #FAFAFA;">
+                    <h4 id="statusKalimat" style="margin-top: 0; font-size: 22px;"></h4>
+                    <p style="margin-bottom: 8px;"><strong>التصحيح والتشكيل:</strong></p>
+                    <p id="kalimatBenar" style="font-family: 'Noto Naskh Arabic', serif; font-size: 24px; color: #4A3B32; background: #F0EBE1; padding: 12px; border-radius: 6px; margin-top: 0;"></p>
+                    <p style="margin-bottom: 5px;"><strong>الشرح والتوضيح:</strong></p>
+                    <p id="penjelasanKalimat" style="margin-top: 0; line-height: 1.8;"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN 3: TENTANG -->
         <div id="page-tentang" class="page-content">
             <div class="about-box">
                 <h3 style="color: #4A3B32; border-bottom: 2px solid #8B7355; padding-bottom: 10px; margin-top:0;">عن المعجم</h3>
@@ -188,13 +228,12 @@
             </div>
         </div>
         
-        <!-- HALAMAN 3: SARAN (FORMSPREE) -->
+        <!-- HALAMAN 4: SARAN (FORMSPREE) -->
         <div id="page-saran" class="page-content">
             <div class="about-box">
-                <h3 style="color: #4A3B32; border-bottom: 2px solid #8B7355; padding-bottom: 10px; margin-top:0;">صندوق الاقتراحات </h3>
+                <h3 style="color: #4A3B32; border-bottom: 2px solid #8B7355; padding-bottom: 10px; margin-top:0;">صندوق الاقتراحات</h3>
                 <p>يسعدنا استقبال اقتراحاتكم لتطوير هذا المعجم.</p>
                 
-                <!-- GANTI 'ID_ANDA' DI BAWAH INI DENGAN ID DARI FORMSPREE -->
                 <form action="https://formspree.io/f/xrpqgrer" method="POST">
                     <label style="display:block; margin-bottom:5px; font-weight:bold;">الاسم :</label>
                     <input type="text" name="name" required placeholder="اكتب اسمك...">
@@ -205,7 +244,7 @@
                     <label style="display:block; margin-bottom:5px; font-weight:bold;">الاقتراح :</label>
                     <textarea name="message" rows="5" required placeholder="اكتب الاقتراحات أو تصحيح المفردات..."></textarea>
                     
-                    <button type="submit" class="btn-submit">إرسال </button>
+                    <button type="submit" class="btn-submit">إرسال</button>
                 </form>
             </div>
         </div>
@@ -276,6 +315,74 @@
                 });
                 tbody.appendChild(tr);
             });
+        }
+
+        // LOGIKA TAKWIN JUMLAH (KOREKSI AI)
+        // GANTI TEKS DI DALAM TANDA KUTIP DI BAWAH INI DENGAN WEB APP URL (/exec) ANDA
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxo_jD96vstc4NCjph5NCYBO9WJFDfkRIy2Tv0appJcOhuwyukmuXJAzHB7Oj1fMBTXzg/exec";
+
+        function ambilKataAcak() {
+            if (kamusData.length === 0) {
+                alert("يرجى الانتظار ريثما يكتمل تحميل بيانات المعجم.");
+                return;
+            }
+            const randomIndex = Math.floor(Math.random() * kamusData.length);
+            const row = kamusData[randomIndex];
+            const kata = row[headers[0]] || "";
+            const arti = headers[2] ? (row[headers[2]] || "") : "";
+
+            document.getElementById("targetWordInput").value = kata;
+            document.getElementById("petunjukArti").innerText = arti ? `(المعنى: ${arti})` : "";
+            document.getElementById("hasilKoreksi").style.display = "none";
+        }
+
+        async function cekKalimat() {
+            const word = document.getElementById("targetWordInput").value.trim();
+            const sentence = document.getElementById("userSentenceInput").value.trim();
+            const btn = document.getElementById("btnCekKalimat");
+            const boxHasil = document.getElementById("hasilKoreksi");
+
+            if (!word || !sentence) {
+                alert("يرجى إدخال الكلمة المطلوبة والجملة أولاً.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "جاري الفحص...";
+            boxHasil.style.display = "none";
+
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ word: word, sentence: sentence })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    alert(result.error);
+                } else {
+                    const statusEl = document.getElementById("statusKalimat");
+                    if (result.is_correct) {
+                        statusEl.innerText = "أحسنت! جملتك صحيحة";
+                        statusEl.style.color = "#2E7D32";
+                        boxHasil.style.borderColor = "#2E7D32";
+                    } else {
+                        statusEl.innerText = "تحتاج الجملة إلى تعديل";
+                        statusEl.style.color = "#C62828";
+                        boxHasil.style.borderColor = "#C62828";
+                    }
+
+                    document.getElementById("kalimatBenar").innerText = result.corrected_sentence;
+                    document.getElementById("penjelasanKalimat").innerText = result.explanation;
+                    boxHasil.style.display = "block";
+                }
+            } catch (err) {
+                alert("تعذّر الاتصال بالخادم، يرجى التأكد من صحة الرابط والمحاولة مرة أخرى.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "فحص الجملة";
+            }
         }
     </script>
 </body>
